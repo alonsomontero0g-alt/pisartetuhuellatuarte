@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PISARTE | Tienda</title>
+  <meta name="description" content="PISARTE — TU HUELLA, TU ARTE — Calzado deportivo y Bolsos — 100% cuero colombiano." />
+  <style>
+    :root{
+      --brand-1:#f7b7b4; --brand-2:#ffd7a8; --brand-3:#aee3da;
+      --ink:#1a1a1a; --muted:#6b7280; --card:#ffffff; --radius:14px;
+      --accent:#111; --danger:#ef4444; --ok:#16a34a;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:#fafafa;color:var(--ink)}
+    .topbar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #eee}
+    .container{max-width:1200px;margin:0 auto;padding:14px 16px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand img{height:52px;width:auto;border-radius:10px;background:#000}
+    .brand h1{font-size:22px;margin:0;line-height:1.1;font-weight:900;letter-spacing:1px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,var(--brand-1),var(--brand-2),var(--brand-3));font-weight:600;font-size:13px;color:#000;border:1px solid #e5e7eb}
+    .search{display:flex;gap:8px;flex:1;max-width:560px;margin:0 16px}
+    .search input{flex:1;padding:12px 14px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;font-size:15px;outline:none}
+    .search button,.btn{padding:10px 14px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;font-weight:600}
+    .btn.primary{background:#111;color:#fff;border-color:#111}
+    .btn.danger{background:#fff;color:#b91c1c;border-color:#fecaca}
+    .btn.cta{background:#111;color:#fff;border-color:#111;border-radius:999px;padding:10px 16px}
+    nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .chip{padding:8px 12px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;cursor:pointer;font-weight:600}
+    .chip.active{background:#111;color:#fff;border-color:#111}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px}
+    @media (max-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:720px){header{flex-direction:column;align-items:flex-start}.grid{grid-template-columns:repeat(2,1fr)}.search{max-width:100%;margin:8px 0 0}}
+    @media (max-width:420px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid #eee;border-radius:var(--radius);overflow:hidden;transition:box-shadow .2s,transform .08s;cursor:pointer}
+    .card:hover{box-shadow:0 10px 30px rgba(0,0,0,.06);transform:translateY(-2px)}
+    .thumb{aspect-ratio:1/1;background:#f3f4f6;display:flex;align-items:center;justify-content:center}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .info{padding:12px}
+    .title{font-size:15px;font-weight:650;line-height:1.2;margin:0 0 6px}
+    .price{display:flex;align-items:center;gap:6px}
+    .crc{font-size:18px;font-weight:800}
+    .desc{color:var(--muted);font-size:12px;margin-top:6px}
+    .badge{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:6px 8px;border-radius:8px;background:#ecfeff;border:1px solid #bae6fd}
+    footer{padding:22px 0;margin-top:28px;border-top:1px solid #eee;color:#6b7280;font-size:13px;text-align:center}
+
+    /* Modal producto */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+    .modal{background:#fff;border-radius:18px;max-width:980px;width:100%;overflow:hidden;display:grid;grid-template-columns:1.1fr .9fr}
+    @media (max-width:860px){.modal{grid-template-columns:1fr}}
+    .modal .left{background:#f8fafc;display:flex;align-items:center;justify-content:center}
+    .modal .left img{width:100%;height:100%;object-fit:contain;max-height:70vh}
+    .modal .right{padding:20px}
+    .modal h2{margin:0 0 8px}
+    .modal .pprice{font-size:24px;font-weight:900;margin:10px 0}
+    .modal .pdesc{color:#4b5563}
+    .close{position:absolute;top:16px;right:16px;background:#fff;border:1px solid #e5e7eb;border-radius:999px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
+    .hidden{display:none}
+
+    /* Drawers (admin y carrito) */
+    .drawer,.cart{position:fixed;right:0;top:0;height:100%;width:460px;max-width:95vw;background:#fff;border-left:1px solid #e5e7eb;box-shadow:-10px 0 30px rgba(0,0,0,.05);transform:translateX(100%);transition:transform .2s;z-index:60;display:flex;flex-direction:column}
+    .drawer.open,.cart.open{transform:translateX(0)}
+    .drawer header,.cart header{padding:14px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between}
+    .drawer .content,.cart .content{padding:14px 16px;overflow:auto;flex:1}
+    .cart .footer{padding:14px 16px;border-top:1px solid #eee}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    .field input,.field select,.field textarea{padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px}
+    .preview{border:1px dashed #e5e7eb;border-radius:12px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#fafafa;overflow:hidden}
+    .preview img{width:100%;height:100%;object-fit:cover}
+    .mini-list{margin-top:16px}
+    .mini-item{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #eee;border-radius:12px;margin-bottom:8px;background:#fff}
+    .mini-thumb{width:48px;height:48px;border-radius:8px;overflow:hidden;background:#f3f4f6}
+    .mini-thumb img{width:100%;height:100%;object-fit:cover}
+    .login{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:70}
+    .login .box{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;border:1px solid #eee}
+
+    /* Carrito */
+    .qty{display:inline-flex;align-items:center;border:1px solid #e5e7eb;border-radius:999px;overflow:hidden}
+    .qty button{border:none;padding:6px 10px;background:#fff;cursor:pointer}
+    .qty span{padding:0 10px;min-width:28px;text-align:center}
+    .line{display:flex;gap:10px;align-items:center;border:1px solid #eee;border-radius:12px;padding:8px;margin-bottom:8px;background:#fff}
+    .line .thumb{width:56px;height:56px;border-radius:8px;overflow:hidden;background:#f3f4f6}
+    .badge-num{display:inline-block;min-width:22px;padding:2px 6px;border-radius:999px;background:#111;color:#fff;text-align:center;font-weight:700;font-size:12px}
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="topbar">
+    <div class="container">
+      <header>
+        <div class="brand">
+          <img src="logo-pisarte.jpg" alt="PISARTE logo" />
+          <div>
+            <h1>PISARTE</h1>
+            <span class="pill">TU HUELLA, TU ARTE</span>
+          </div>
+        </div>
+        <div class="search" role="search">
+          <input id="q" type="search" placeholder="Buscar productos…" aria-label="Buscar" />
+          <button id="btnSearch" aria-label="Buscar">🔎</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btnCart" class="btn cta">🛒 Carrito <span id="cartCount" class="badge-num" style="margin-left:6px">0</span></button>
+          <button id="btnAdmin" class="btn">Admin</button>
+          <button id="btnLogout" class="btn danger" title="Cerrar sesión" style="display:none">Salir</button>
+        </div>
+      </header>
+      <nav aria-label="Categorías" id="cats">
+        <button class="chip active" data-cat="Calzado deportivo">Calzado deportivo</button>
+        <button class="chip" data-cat="Bolso">Bolso</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Catálogo -->
+  <main class="container">
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <footer>© <span id="year"></span> PISARTE — TU HUELLA, TU ARTE</footer>
+  </main>
+
+  <!-- Modal de producto -->
+  <div id="backdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="productTitle">
+    <div class="modal">
+      <div class="left"><img id="modalImg" alt="Imagen del producto" /></div>
+      <div class="right">
+        <button class="close" id="closeModal" aria-label="Cerrar">✕</button>
+        <h2 id="productTitle"></h2>
+        <div class="pprice" id="productPrice"></div>
+        <div class="pdesc">100% cuero colombiano</div>
+        <div class="badge" id="productBadge"></div>
+        <div style="margin-top:14px">
+          <button id="addToCart" class="btn primary">Agregar al carrito</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Admin -->
+  <aside id="adminDrawer" class="drawer" aria-hidden="true" aria-label="Panel de administración">
+    <header>
+      <strong>Panel de administración</strong>
+      <button id="closeDrawer" class="btn">Cerrar</button>
+    </header>
+    <div class="content">
+      <div class="field">
+        <label><strong>Categoría</strong></label>
+        <select id="catSelect">
+          <option value="Calzado deportivo">Calzado deportivo</option>
+          <option value="Bolso">Bolso</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label><strong>Imagen del producto</strong></label>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button id="tabFile" class="btn">Archivo</button>
+          <button id="tabUrl" class="btn">URL</button>
+        </div>
+        <input id="fileInput" type="file" accept="image/*" />
+        <input id="urlInput" class="hidden" type="url" placeholder="https://..." />
+        <div class="preview" id="imgPreview"><span>Vista previa</span></div>
+      </div>
+
+      <div class="field">
+        <label>Nombre del producto</label>
+        <input id="nameInput" type="text" placeholder="Ej. Zapatilla Running Pro" />
+      </div>
+      <div class="field">
+        <label>Precio (CRC)</label>
+        <input id="priceInput" type="number" min="0" step="1" placeholder="45900" />
+      </div>
+      <button id="saveProduct" class="btn primary">Guardar producto</button>
+
+      <div class="mini-list" id="adminList"></div>
+    </div>
+  </aside>
+
+  <!-- Login Admin -->
+  <div id="login" class="login">
+    <div class="box">
+      <h3>Acceso administrador</h3>
+      <p style="color:#6b7280;margin-top:0">Ingresa la contraseña para editar productos.</p>
+      <div class="field">
+        <label>Contraseña</label>
+        <input id="pwd" type="password" placeholder="••••••••" />
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="doLogin" class="btn primary">Entrar</button>
+        <button id="cancelLogin" class="btn">Cancelar</button>
+      </div>
+      <p style="color:#ef4444;font-size:13px;margin-top:10px;display:none" id="loginError">Contraseña incorrecta.</p>
+      <p style="color:#6b7280;font-size:12px;margin-top:10px">Demo local (solo front-end). Para producción usa Auth + reglas o backend.</p>
+    </div>
+  </div>
+
+  <!-- Drawer Carrito + Checkout -->
+  <aside id="cartDrawer" class="cart" aria-hidden="true" aria-label="Carrito">
+    <header>
+      <strong>Tu carrito</strong>
+      <button id="closeCart" class="btn">Cerrar</button>
+    </header>
+    <div class="content" id="cartContent"></div>
+    <div class="footer" id="cartFooter">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div><strong>Subtotal:</strong></div>
+        <div id="cartSubtotal"></div>
+      </div>
+      <button id="goCheckout" class="btn primary" style="width:100%">Continuar al checkout</button>
+    </div>
+
+    <!-- Paso: Checkout -->
+    <div class="content hidden" id="checkoutContent">
+      <h3>Datos del cliente</h3>
+      <div class="field"><label>Nombre completo *</label><input id="chkName" type="text" /></div>
+      <div class="field"><label>Teléfono (CR) *</label><input id="chkPhone" type="tel" placeholder="+506 8888 8888 / 88888888" /></div>
+      <div class="field"><label>Email *</label><input id="chkEmail" type="email" placeholder="cliente@correo.com" /></div>
+
+      <div class="field">
+        <label>Entrega *</label>
+        <select id="chkDelivery">
+          <option value="retiro">Retiro en tienda</option>
+          <option value="envio">Envío a domicilio</option>
+        </select>
+      </div>
+
+      <div id="addrBlock" class="hidden">
+        <div class="field"><label>Provincia</label><input id="chkProv" type="text" /></div>
+        <div class="field"><label>Cantón</label><input id="chkCanton" type="text" /></div>
+        <div class="field"><label>Distrito</label><input id="chkDistrito" type="text" /></div>
+        <div class="field"><label>Dirección exacta</label><textarea id="chkAddress" rows="2"></textarea></div>
+      </div>
+
+      <div class="field">
+        <label>Método de pago *</label>
+        <select id="chkPay">
+          <option value="sinpe">SINPE Móvil</option>
+          <option value="contraentrega">Contraentrega</option>
+          <option value="paypal_sim">PayPal (simulado)</option>
+        </select>
+      </div>
+
+      <div class="field"><label>Notas (opcional)</label><textarea id="chkNotes" rows="2"></textarea></div>
+      <div class="field"><label><input id="chkTerms" type="checkbox" /> Acepto términos y políticas *</label></div>
+
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="backToCart" class="btn">Volver al carrito</button>
+        <button id="confirmOrder" class="btn primary" style="flex:1">Confirmar pedido</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    /* ================= Config ================= */
+    const STORAGE_KEY = "pisarte_products_v2";
+    const CART_KEY = "pisarte_cart_v1";
+    const CATEGORIES = ["Calzado deportivo", "Bolso"];
+    const STORE_WHATSAPP = "50661517681"; // WhatsApp destino
+    // Hash SHA-256 de "Prueba2025"
+    const ADMIN_HASH_HEX = "3f35aca89daa981353439aea3be8aea4855b7865788aeeaf9797adbae50d8a5b";
+
+    async function sha256Hex(text){
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+    function isAdmin(){ return sessionStorage.getItem("pisarte_authed")==="1"; }
+    function requireAdmin(){ if(!isAdmin()){ alert("Acceso restringido. Inicia sesión como administrador."); return false; } return true; }
+
+    /* ================= Datos base ================= */
+    const DEFAULT_PRODUCTS = [
+      { id:"ZAP-001", name:"Zapatilla Running Pro", priceCRC:45900, img:"https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?q=80&w=1200&auto=format&fit=crop", category:"Calzado deportivo" },
+      { id:"ZAP-002", name:"Trainer Urbano Leather", priceCRC:52900, img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200&auto=format&fit=crop", category:"Calzado deportivo" },
+      { id:"BOL-001", name:"Bolso Shopper Classic", priceCRC:38900, img:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=1200&auto=format&fit=crop", category:"Bolso" },
+      { id:"BOL-002", name:"Bolso Crossbody Mini", priceCRC:32900, img:"https://images.unsplash.com/photo-1520975682031-c0d7c6a6b2f8?q=80&w=1200&auto=format&fit=crop", category:"Bolso" }
+    ];
+    function loadProducts(){
+      try{
+        const raw=localStorage.getItem(STORAGE_KEY);
+        if(!raw) return [...DEFAULT_PRODUCTS];
+        const arr=JSON.parse(raw);
+        return Array.isArray(arr)&&arr.length?arr.map(p=>({...p,category:p.category||"Calzado deportivo"})):[...DEFAULT_PRODUCTS];
+      }catch{ return [...DEFAULT_PRODUCTS]; }
+    }
+    function saveProducts(arr){ if(!isAdmin()) throw new Error("No autorizado"); localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+    let PRODUCTS = loadProducts();
+
+    /* ================= Util/UI ================= */
+    const fmtCRC = v => new Intl.NumberFormat('es-CR',{style:'currency',currency:'CRC',maximumFractionDigits:0}).format(v);
+    const grid = document.getElementById('grid');
+    const q=document.getElementById('q');
+    const btnSearch=document.getElementById('btnSearch');
+    const year=document.getElementById('year'); year.textContent=new Date().getFullYear();
+    const cats=document.getElementById('cats');
+
+    let activeCategory="Calzado deportivo";
+    function filtered(){
+      const term=(q.value||"").trim().toLowerCase();
+      return PRODUCTS
+        .filter(p=>p.category===activeCategory)
+        .filter(p=>!term || p.name.toLowerCase().includes(term) || (p.id||"").toLowerCase().includes(term));
+    }
+    function render(products){
+      grid.innerHTML='';
+      if(!products.length){ grid.innerHTML=`<p style="grid-column:1/-1;color:#6b7280">No hay resultados.</p>`; return; }
+      for(const p of products){
+        const card=document.createElement('article'); card.className='card'; card.setAttribute('tabindex','0');
+        card.innerHTML=`
+          <div class="thumb"><img src="${p.img}" alt="${p.name}"></div>
+          <div class="info">
+            <h3 class="title">${p.name}</h3>
+            <div class="price"><span class="crc">${fmtCRC(p.priceCRC)}</span></div>
+            <div class="desc">100% cuero colombiano</div>
+            <div class="badge">${p.category}</div>
+          </div>`;
+        card.addEventListener('click',()=>openModal(p));
+        card.addEventListener('keydown',e=>{ if(e.key==='Enter') openModal(p); });
+        grid.appendChild(card);
+      }
+    }
+    function doSearch(){ render(filtered()); }
+    btnSearch.addEventListener('click',doSearch);
+    q.addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
+    cats.addEventListener('click',e=>{
+      const btn=e.target.closest('.chip'); if(!btn) return;
+      document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      btn.classList.add('active'); activeCategory=btn.dataset.cat; render(filtered());
+    });
+    render(filtered());
+
+    /* ================= Modal producto ================= */
+    const backdrop=document.getElementById('backdrop');
+    const modalImg=document.getElementById('modalImg');
+    const productTitle=document.getElementById('productTitle');
+    const productPrice=document.getElementById('productPrice');
+    const productBadge=document.getElementById('productBadge');
+    const closeModalBtn=document.getElementById('closeModal');
+    const addToCartBtn=document.getElementById('addToCart');
+    let CURRENT_PRODUCT=null;
+
+    function openModal(p){
+      CURRENT_PRODUCT=p;
+      productTitle.textContent=p.name;
+      productPrice.textContent=fmtCRC(p.priceCRC);
+      modalImg.src=p.img;
+      productBadge.textContent=p.category;
+      backdrop.style.display='flex';
+      backdrop.setAttribute('aria-hidden','false');
+    }
+    function closeModal(){ backdrop.style.display='none'; backdrop.setAttribute('aria-hidden','true'); }
+    closeModalBtn.addEventListener('click',closeModal);
+    backdrop.addEventListener('click',e=>{ if(e.target===backdrop) closeModal(); });
+    window.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+    /* ================= Carrito ================= */
+    const btnCart=document.getElementById('btnCart');
+    const cartDrawer=document.getElementById('cartDrawer');
+    const closeCart=document.getElementById('closeCart');
+    const cartContent=document.getElementById('cartContent');
+    const cartFooter=document.getElementById('cartFooter');
+    const cartSubtotal=document.getElementById('cartSubtotal');
+    const cartCount=document.getElementById('cartCount');
+    const goCheckout=document.getElementById('goCheckout');
+    const checkoutContent=document.getElementById('checkoutContent');
+    const backToCart=document.getElementById('backToCart');
+    const confirmOrder=document.getElementById('confirmOrder');
+
+    function loadCart(){ try{ const raw=localStorage.getItem(CART_KEY); return raw? JSON.parse(raw):[]; }catch{ return []; } }
+    function saveCart(arr){ localStorage.setItem(CART_KEY, JSON.stringify(arr)); }
+    let CART=loadCart();
+
+    function cartQty(){ return CART.reduce((a,l)=>a+l.qty,0); }
+    function cartSum(){ return CART.reduce((a,l)=>a+l.qty*l.priceCRC,0); }
+    function updateCartBadge(){ cartCount.textContent=cartQty(); }
+
+    function openCart(){ cartDrawer.classList.add('open'); cartDrawer.setAttribute('aria-hidden','false'); showCartView(); }
+    function closeCartDrawer(){ cartDrawer.classList.remove('open'); cartDrawer.setAttribute('aria-hidden','true'); }
+    btnCart.addEventListener('click',openCart);
+    closeCart.addEventListener('click',closeCartDrawer);
+
+    function showCartView(){
+      checkoutContent.classList.add('hidden');
+      cartContent.classList.remove('hidden');
+      cartFooter.style.display='block';
+      renderCartLines();
+    }
+    function showCheckoutView(){
+      cartContent.classList.add('hidden');
+      cartFooter.style.display='none';
+      checkoutContent.classList.remove('hidden');
+    }
+
+    function renderCartLines(){
+      cartContent.innerHTML='';
+      if(!CART.length){
+        cartContent.innerHTML='<p style="color:#6b7280">Tu carrito está vacío.</p>';
+        cartSubtotal.textContent=fmtCRC(0);
+        updateCartBadge();
+        return;
+      }
+      CART.forEach((l,idx)=>{
+        const line=document.createElement('div'); line.className='line';
+        line.innerHTML=`
+          <div class="thumb"><img src="${l.img}" alt=""></div>
+          <div style="flex:1">
+            <div style="font-weight:700">${l.name}</div>
+            <div style="color:#6b7280;font-size:12px">${l.category} · ${fmtCRC(l.priceCRC)}</div>
+            <div class="qty" style="margin-top:6px">
+              <button data-act="dec" data-i="${idx}">-</button>
+              <span>${l.qty}</span>
+              <button data-act="inc" data-i="${idx}">+</button>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:700">${fmtCRC(l.qty*l.priceCRC)}</div>
+            <button class="btn danger" data-act="del" data-i="${idx}" style="margin-top:6px">Eliminar</button>
+          </div>
+        `;
+        line.addEventListener('click',e=>{
+          const act=e.target.getAttribute('data-act'); const i=+e.target.getAttribute('data-i');
+          if(act==='inc'){ CART[i].qty++; saveCart(CART); renderCartLines(); }
+          if(act==='dec'){ CART[i].qty=Math.max(1,CART[i].qty-1); saveCart(CART); renderCartLines(); }
+          if(act==='del'){ CART.splice(i,1); saveCart(CART); renderCartLines(); }
+        });
+        cartContent.appendChild(line);
+      });
+      cartSubtotal.textContent=fmtCRC(cartSum());
+      updateCartBadge();
+    }
+
+    addToCartBtn.addEventListener('click',()=>{
+      if(!CURRENT_PRODUCT) return;
+      const existsIndex=CART.findIndex(l=>l.id===CURRENT_PRODUCT.id);
+      if(existsIndex>-1){ CART[existsIndex].qty++; }
+      else{ CART.push({ id:CURRENT_PRODUCT.id, name:CURRENT_PRODUCT.name, priceCRC:CURRENT_PRODUCT.priceCRC, img:CURRENT_PRODUCT.img, category:CURRENT_PRODUCT.category, qty:1 }); }
+      saveCart(CART); updateCartBadge(); closeModal(); openCart();
+    });
+
+    goCheckout.addEventListener('click',()=>{ if(!CART.length){ alert('El carrito está vacío'); return; } showCheckoutView(); });
+    backToCart.addEventListener('click',showCartView);
+
+    // Validaciones básicas
+    function validPhoneCR(v){ const s=(v||'').replace(/\s+/g,''); return (/^\+506\d{8}$/.test(s)) || (/^\d{8}$/.test(s)); }
+    function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||''); }
+
+    // Campos checkout
+    const chkName=document.getElementById('chkName');
+    const chkPhone=document.getElementById('chkPhone');
+    const chkEmail=document.getElementById('chkEmail');
+    const chkDelivery=document.getElementById('chkDelivery');
+    const addrBlock=document.getElementById('addrBlock');
+    const chkProv=document.getElementById('chkProv');
+    const chkCanton=document.getElementById('chkCanton');
+    const chkDistrito=document.getElementById('chkDistrito');
+    const chkAddress=document.getElementById('chkAddress');
+    const chkPay=document.getElementById('chkPay');
+    const chkNotes=document.getElementById('chkNotes');
+    const chkTerms=document.getElementById('chkTerms');
+
+    chkDelivery.addEventListener('change',()=>{
+      if(chkDelivery.value==='envio'){ addrBlock.classList.remove('hidden'); }
+      else{ addrBlock.classList.add('hidden'); }
+    });
+
+    // Confirmar pedido → WhatsApp
+    confirmOrder.addEventListener('click',()=>{
+      if(!CART.length){ alert('El carrito está vacío'); return; }
+      if(!(chkName.value||'').trim()){ alert('Escribe tu nombre'); return; }
+      if(!validPhoneCR(chkPhone.value)){ alert('Teléfono inválido (usa 8 dígitos o +506########)'); return; }
+      if(!validEmail(chkEmail.value)){ alert('Email inválido'); return; }
+      if(!chkTerms.checked){ alert('Debes aceptar los términos'); return; }
+      if(chkDelivery.value==='envio' && !(chkProv.value||chkCanton.value||chkDistrito.value||chkAddress.value).trim()){
+        alert('Completa los datos de envío'); return;
+      }
+
+      const order = {
+        id: 'ORD-'+Date.now(),
+        items: CART,
+        total: cartSum(),
+        customer: {
+          name: chkName.value.trim(),
+          phone: chkPhone.value.trim(),
+          email: chkEmail.value.trim()
+        },
+        delivery: {
+          type: chkDelivery.value,
+          provincia: chkProv.value.trim(),
+          canton: chkCanton.value.trim(),
+          distrito: chkDistrito.value.trim(),
+          address: chkAddress.value.trim()
+        },
+        payment: chkPay.value,
+        notes: chkNotes.value.trim()
+      };
+
+      // Construir mensaje para WhatsApp (URL-encoded con %0A)
+      let msg = `*PISARTE — NUEVO PEDIDO*%0A`;
+      msg += `ID: ${order.id}%0A%0A`;
+      msg += `*Cliente*%0A${order.customer.name}%0A${order.customer.phone}%0A${order.customer.email}%0A%0A`;
+      msg += `*Entrega*: ${order.delivery.type}%0A`;
+      if(order.delivery.type==='envio'){
+        msg += `${order.delivery.provincia}, ${order.delivery.canton}, ${order.delivery.distrito}%0A${order.delivery.address}%0A%0A`;
+      }
+      msg += `*Productos*%0A`;
+      order.items.forEach(i=>{
+        msg += `- ${i.name} (${i.category}) x${i.qty} — ${fmtCRC(i.priceCRC*i.qty)}%0A`;
+      });
+      msg += `%0ATotal: ${fmtCRC(order.total)}%0A`;
+      msg += `%0APago: ${order.payment}%0A`;
+      if(order.notes) msg += `%0ANotas: ${order.notes}%0A`;
+
+      const url = `https://wa.me/${STORE_WHATSAPP}?text=${msg}`;
+      window.open(url,"_blank");
+
+      // Limpiar carrito
+      CART=[];
+      saveCart(CART);
+      updateCartBadge();
+      closeCartDrawer();
+    });
+
+    /* ================= Admin ================= */
+    const adminDrawer=document.getElementById('adminDrawer');
+    const btnAdmin=document.getElementById('btnAdmin');
+    const closeDrawer=document.getElementById('closeDrawer');
+    const login=document.getElementById('login');
+    const doLogin=document.getElementById('doLogin');
+    const cancelLogin=document.getElementById('cancelLogin');
+    const pwd=document.getElementById('pwd');
+    const loginError=document.getElementById('loginError');
+    const btnLogout=document.getElementById('btnLogout');
+
+    function syncAuthUI(){ const authed=isAdmin(); btnLogout.style.display=authed?'inline-block':'none'; }
+    function openDrawer(){ adminDrawer.classList.add('open'); adminDrawer.setAttribute('aria-hidden','false'); login.style.display='none'; }
+    function openAdmin(){ if(isAdmin()){ openDrawer(); return; } login.style.display = 'flex'; }
+    function closeAdmin(){ adminDrawer.classList.remove('open'); adminDrawer.setAttribute('aria-hidden','true'); }
+    btnAdmin.addEventListener('click', openAdmin);
+    closeDrawer.addEventListener('click', closeAdmin);
+    cancelLogin.addEventListener('click',()=> login.style.display='none');
+
+    doLogin.addEventListener('click', async ()=>{
+      const hash = await sha256Hex(pwd.value||"");
+      if(hash === ADMIN_HASH_HEX){
+        sessionStorage.setItem("pisarte_authed","1");
+        loginError.style.display='none';
+        pwd.value='';
+        syncAuthUI();
+        openDrawer();
+      }else{
+        loginError.style.display='block';
+      }
+    });
+    pwd.addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin.click(); });
+    btnLogout.addEventListener('click', ()=>{
+      sessionStorage.removeItem("pisarte_authed");
+      syncAuthUI();
+      closeAdmin();
+      alert("Sesión cerrada.");
+    });
+
+    // Admin form
+    const catSelect=document.getElementById('catSelect');
+    const tabFile=document.getElementById('tabFile');
+    const tabUrl=document.getElementById('tabUrl');
+    const fileInput=document.getElementById('fileInput');
+    const urlInput=document.getElementById('urlInput');
+    const imgPreview=document.getElementById('imgPreview');
+    const nameInput=document.getElementById('nameInput');
+    const priceInput=document.getElementById('priceInput');
+    const saveProduct=document.getElementById('saveProduct');
+    const adminList=document.getElementById('adminList');
+
+    let useFile=true;
+    tabFile.addEventListener('click',()=>{ useFile=true; fileInput.classList.remove('hidden'); urlInput.classList.add('hidden'); });
+    tabUrl.addEventListener('click',()=>{ useFile=false; urlInput.classList.remove('hidden'); fileInput.classList.add('hidden'); });
+
+    fileInput.addEventListener('change',()=>{
+      const f=fileInput.files[0]; if(!f) return;
+      const reader=new FileReader();
+      reader.onload=e=>{
+        imgPreview.innerHTML=`<img src="${e.target.result}" alt="preview" />`;
+        imgPreview.dataset.src=e.target.result;
+      };
+      reader.readAsDataURL(f);
+    });
+    urlInput.addEventListener('input',()=>{
+      const v=urlInput.value.trim();
+      if(v){ imgPreview.innerHTML=`<img src="${v}" alt="preview" />`; imgPreview.dataset.src=v; }
+      else { imgPreview.innerHTML='<span>Vista previa</span>'; delete imgPreview.dataset.src; }
+    });
+
+    function nextId(prefix){
+      const nums=PRODUCTS.filter(p=>(p.id||"").startsWith(prefix+"-")).map(p=>{ const m=(p.id||"").match(/(\d+)/); return m?parseInt(m[1],10):0; });
+      const max=nums.length?Math.max(...nums):0;
+      return `${prefix}-${String(max+1).padStart(3,'0')}`;
+    }
+
+    function renderAdminList(){
+      adminList.innerHTML='';
+      const list=PRODUCTS.slice().sort((a,b)=> (a.category||"").localeCompare(b.category||"") || (a.name||"").localeCompare(b.name||""));
+      list.forEach(p=>{
+        const row=document.createElement('div'); row.className='mini-item';
+        row.innerHTML=`
+          <div class="mini-thumb"><img src="${p.img}" alt=""></div>
+          <div style="flex:1">
+            <div style="font-weight:700">${p.name}</div>
+            <div style="color:#6b7280;font-size:12px">${p.category} · ${p.id} · ${fmtCRC(p.priceCRC)}</div>
+          </div>
+          <button class="btn danger" data-id="${p.id}">Eliminar</button>`;
+        row.querySelector('button').addEventListener('click', e=>{
+          if(!requireAdmin()) return;
+          const id=e.target.dataset.id;
+          const idx=PRODUCTS.findIndex(x=>x.id===id);
+          if(idx>-1){
+            PRODUCTS.splice(idx,1);
+            try{ saveProducts(PRODUCTS); }catch(err){ alert("No autorizado."); return; }
+            renderAdminList(); render(filtered());
+          }
+        });
+        adminList.appendChild(row);
+      });
+    }
+
+    saveProduct.addEventListener('click', ()=>{
+      if(!requireAdmin()) return;
+      const name=nameInput.value.trim();
+      const price=parseInt(priceInput.value,10);
+      const imgSrc=imgPreview.dataset.src;
+      const category=catSelect.value;
+
+      if(!name){ alert("Escribe el nombre del producto"); return; }
+      if(!(price>=0)){ alert("Escribe un precio válido"); return; }
+      if(!imgSrc){ alert("Sube una imagen (archivo o URL)"); return; }
+      if(!CATEGORIES.includes(category)){ alert("Selecciona una categoría válida"); return; }
+
+      const prefix=category==="Bolso"?"BOL":"ZAP";
+      const newItem={ id:nextId(prefix), name, priceCRC:price, img:imgSrc, category };
+      PRODUCTS.push(newItem);
+      try{ saveProducts(PRODUCTS); }catch(err){ alert("No autorizado."); return; }
+
+      nameInput.value=''; priceInput.value=''; fileInput.value=''; urlInput.value='';
+      imgPreview.innerHTML='<span>Vista previa</span>'; delete imgPreview.dataset.src;
+
+      render(filtered());
+      renderAdminList();
+      alert("Producto guardado ✅");
+    });
+
+    // Inicial
+    render(filtered());
+    renderAdminList();
+    syncAuthUI();
+  </script>
+</body>
+</html>
+
